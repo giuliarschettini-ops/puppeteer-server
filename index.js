@@ -1,3 +1,4 @@
+// v2 - com download de imagens
 const express = require('express');
 const puppeteer = require('puppeteer-core');
 
