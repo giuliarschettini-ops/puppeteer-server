@@ -5,8 +5,19 @@ const app = express();
 app.use(express.json({ limit: '50mb' }));
 
 async function imageUrlToBase64(url) {
-  const response = await fetch(url, { redirect: 'follow' });
+  console.log('Baixando imagem:', url);
+  const response = await fetch(url, { 
+    redirect: 'follow',
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    }
+  });
+  console.log('Status da imagem:', response.status, response.url);
+  if (!response.ok) {
+    throw new Error(`Falha ao baixar imagem: ${response.status}`);
+  }
   const buffer = await response.arrayBuffer();
+  console.log('Tamanho da imagem:', buffer.byteLength, 'bytes');
   const contentType = response.headers.get('content-type') || 'image/jpeg';
   const base64 = Buffer.from(buffer).toString('base64');
   return `data:${contentType};base64,${base64}`;
@@ -20,14 +31,15 @@ app.post('/screenshot', async (req, res) => {
   }
 
   try {
-    // Baixa imagens e substitui URLs por base64 no HTML
     if (foto_url) {
       const fotoBase64 = await imageUrlToBase64(foto_url);
       html = html.replace(foto_url, fotoBase64);
+      console.log('Foto substituída com sucesso');
     }
     if (logo_url) {
       const logoBase64 = await imageUrlToBase64(logo_url);
       html = html.replace(logo_url, logoBase64);
+      console.log('Logo substituída com sucesso');
     }
   } catch (err) {
     console.error('Erro ao baixar imagens:', err.message);
